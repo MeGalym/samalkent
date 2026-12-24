@@ -41,11 +41,11 @@ export const SPOTS = {
   yard:    { x: 7,     z: 17.5, r: 2.4, name: 'Ремонтная база' },
   aul:     { x: -29,   z: 47.5, r: 3.4, name: 'Аул Ақбұлақ' },
   meteo:   { x: 8.5,   z: -34,  r: 2.2, name: 'Метеостанция' },
-  resort:  { x: 47.5,  z: -39.5, r: 3,  name: 'Курорт «Аққар»' },
+  resort:  { x: 47.5,  z: -39.5, r: 3,  name: 'Курорт «Аққар»', top: 17 },
   springs: { x: 9,     z: -21,  r: 2.6, name: 'Горячие источники', hid: 1 },
   salt:    { x: 69,    z: 58,   r: 3.6, name: 'Солёное озеро', hid: 1 },
   geo:     { x: 92,    z: -24.5, r: 2.8, name: 'База геологов', hid: 1 },
-  petro:   { x: 69.5,  z: -37,  r: 2.4, name: 'Петроглифы', hid: 1 },
+  petro:   { x: 69.5,  z: -37,  r: 2.4, name: 'Петроглифы', hid: 1, top: 21 },
   aero:    { x: 36,    z: 52,   r: 4,   name: 'Аэродром «Дала»' },
   caravan: { x: 62.5,  z: 10.5, r: 2.8, name: 'Караван-сарай' },
   light:   { x: -48,   z: 24.5, r: 2,   name: 'Маяк' },
@@ -84,7 +84,7 @@ export function mountainMask(x, z) { const d = -z + (x > 60 ? 13.2 + (x - 60) * 
 function rawHeight(x0, z) { const x = x0; let h = 1.25 + fbm(x * .026 + 3, z * .026) * 1.7 + fbm(x * .1, z * .1, 3) * .3; h = Math.max(h, .75 + fbm(x * .05, z * .05, 2) * .2);
   h += smooth(26, 44, z) * smooth(20, 40, x) * (.9 + 1.5 * Math.abs(noise(x * .1, z * .1)));
   const m = mountainMask(x, z); h += Math.pow(m, 1.3) * (2.4 + 19 * ridged(x * .034 + 9, z * .034 + 2)); const e = smooth(44, 60, x + noise(z * .08, 3) * 5) * (1 - smooth(-6, 22, z)) * (1 - .86 * smooth(63, 74, x + noise(z * .1, 8) * 4) * smooth(-20, -8, z)); if (x > 62) h += smooth(38, 58, z) * smooth(62, 76, x) * (.5 + 1.9 * Math.abs(noise(x * .07, z * .07))); h += e * (1 + 4.4 * ridged(x * .06, z * .06 + 30, 4)); return h; }
-const flats = [...Object.values(PLACES).map(s => ({ ...s })), ...Object.values(SPOTS).map(s => ({ ...s, t: 'spot' })), ...Object.values(SITES).map(s => ({ ...s, r: s.t === 'solar' ? 4.4 : s.t === 'wind' ? 2 : s.t === 'hydro' ? 0 : 3.2 }))].filter(s => s.r); for (const s of flats) s.h = Math.min(rawHeight(s.x, s.z), s.t === 'wind' ? 6 : s.t === 'spot' ? 14 : 3.2); for (const s of flats) if (s.name.includes('Айдын')) s.h = .55;
+const flats = [...Object.values(PLACES).map(s => ({ ...s })), ...Object.values(SPOTS).map(s => ({ ...s, t: 'spot' })), ...Object.values(SITES).map(s => ({ ...s, r: s.t === 'solar' ? 4.4 : s.t === 'wind' ? 2 : s.t === 'hydro' ? 0 : 3.2 }))].filter(s => s.r); for (const s of flats) s.h = Math.min(rawHeight(s.x, s.z), s.t === 'wind' ? 6 : s.t === 'spot' ? s.top ?? 14 : 3.2); for (const s of flats) if (s.name.includes('Айдын')) s.h = .55;
 export function heightAt(x, z) { let h = rawHeight(x, z); for (const s of flats) { const d = Math.hypot(x - s.x, z - s.z); if (d < s.r * 2) h = mix(s.h, h, smooth(s.r * .95, s.r * 2, d)); }
   const c = cityDist(x, z); if (c < 23) h = mix(1.05, h, smooth(15.5, 23, c));
   for (const L of [LAKE, LAKE2]) { const e = inOval(L, x, z); if (e < 1.9) { const rim = L.y + (L === LAKE ? .8 : .25); if (e > .95) h = mix(Math.max(h, rim), h, smooth(1.2, 1.9, e)); h = mix(L.y - 1.8, h, smooth(.72, 1.02, e)); } }
