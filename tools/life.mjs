@@ -1,0 +1,5 @@
+import { pathToFileURL } from 'node:url'; process.argv[1] = 'x';
+const B = await import(pathToFileURL(process.cwd() + '/tools/bot.mjs').href); const { TROUBLE } = await import(pathToFileURL(process.cwd() + '/src/data/life.js').href);
+const st = { own: 1, chk: 1, lev: .5, hurdle: 3.0, res: .06, line: 1, ppa: 1 }, n = +(process.argv[2] || 6), o = +(process.argv[3] || 0); const A = {}; let miss = 0, fix = 0, ach = {}, sp3 = 0, sco = [], rep = 0, qn = 0, pk = 0, help = 0;
+for (let i = 0; i < n; i++) { const { G, S } = B.play((i + o) * 7 + 1, st); miss += S.ct.missed || 0; fix += S.ct.fix || 0; help += S.ct.help || 0; for (const k of S.ach) ach[k] = (ach[k] || 0) + 1; sp3 += Object.values(S.sp).filter(p => p.lv >= 3).length; sco.push(Math.round(G.score() / 1000)); rep += S.rep; qn += S.qn; pk += S.pk.length; }
+console.log('очки', sco.join(' '), '| починено', fix / n, 'пропущено', miss / n, 'помощь', help / n, '| мест пройдено', sp3 / n, '| заданий', qn / n, 'карт', pk / n, 'реп', rep / n); console.log(Object.fromEntries(Object.entries(B.cnt).map(([k, v]) => [k, +(v / n).toFixed(1)]))); console.log(ach);

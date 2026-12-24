@@ -15,6 +15,8 @@ export const COST = {
 const FX0 = 447;
 /** Сколько тенге (млн) стоит мегаватт сегодня: две трети цены в долларах, треть местная работа */
 export const unit = (S, t, k = COST[t].usd) => k * Math.pow(COST[t].year, S.m / 12) * (.65 * S.fx + .35 * FX0 * Math.pow(S.I, .95));
+/** Насколько ваши улучшения удешевляют стройку */
+export const capk = (S, t, mw) => { const m = S.md; return m ? m.capex * (t === 'bess' ? m.c_bess : 1) * (m.giant ? mw >= 100 ? .94 : 1.04 : 1) : 1; };
 /** Большая станция дешевле за мегаватт */
 export const scale = mw => Math.pow(60 / Math.max(10, mw), .07);
 
