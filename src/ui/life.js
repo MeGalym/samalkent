@@ -72,7 +72,7 @@ export class LifeUI {
   quest(id) { const q = this.G.S.qs.find(q => q.id === id); if (q?.done) return this.claim(id); this.pop('q', id); }
   claim(id) { const b = [...this.qs.querySelectorAll('.qu')].find(e => e.dataset.a === 'claim:' + id), r = b?.getBoundingClientRect(), v = this.G.claim4(id), ui = this.ui; if (!v) return; ui.snd.play('coin'); if (r && v.pay) this.fly(r.left + 20, r.top + 14, 9, r.width * .6); if (v.pay) ui.toast(`Награда: ${money(v.pay)}`); ui.changed(); ui.pump(); }
   /** Отправить машину и вернуть время в прежний ход */
-  go(t, id, i) { const G = this.G, ui = this.ui, was = G.S.q.length, b = G.send(t, t === 'spot' ? id : +id, i); if (!b) { ui.toast(t === 'spot' ? G.spotWhy(id, i) || 'Сейчас не получится' : 'Сейчас не получится'); return; } ui.snd.play('horn'); const card = ui.dk === 'card'; this.popx(); if (ui.dk) ui.close(); ui.changed(); if (card && ui.was && !G.S.q.length) ui.setSpeed(ui.was); else if (!ui.speed) ui.toast('Едем. Включите время, чтобы доехать'); }
+  go(t, id, i) { const G = this.G, ui = this.ui, was = G.S.q.length, b = G.send(t, t === 'spot' ? id : +id, i); if (!b) { ui.toast(G.goWhy(t, t === 'spot' ? id : +id, i) || 'Сейчас не получится'); return; } ui.snd.play('horn'); const card = ui.dk === 'card'; this.popx(); if (ui.dk) ui.close(); ui.changed(); if (card && ui.was && !G.S.q.length) ui.setSpeed(ui.was); else if (!ui.speed) ui.toast('Едем. Включите время, чтобы доехать'); }
   wxsee() { const w = this.G.S.wx; if (!w) return; this.pop('wx', w.id); if (!this.pk) return; this.wxs = 1; this.ui.world.flyTo((w.x0 + w.x1) / 2, (w.z0 + w.z1) / 2, this.ui.mob ? 120 : 112, 1200); }
 
   // ——— карточка места ———
