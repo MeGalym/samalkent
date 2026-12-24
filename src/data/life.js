@@ -205,7 +205,7 @@ export const QUESTS = {
   clean: { who: 'akim', t: 'Чистый воздух', d: n => `Добавьте ${n} МВт чистой средней выработки`, v: (S, G) => clean(G), n: (S, G) => Math.max(8, Math.round(clean(G) * .3)), w: 1, rw: 1.2, when: S => S.m > 12 },
   fix: { who: 'palych', t: 'Руки в масле', d: n => `Почините ${n} поломки`, v: S => S.ct.fix || 0, n: S => S.m > 60 ? 4 : 3, w: 1.3, rw: .8, when: (S, G) => G.live().length > 2 },
   trips: { who: 'aiya', t: 'По дорогам долины', d: n => `Сделайте ${n} поездки`, v: S => S.ct.trip || 0, n: () => 3, w: 1.4, rw: .7, when: (S, G) => G.spotsLeft() > 3 },
-  bubs: { who: 'palych', t: 'Ни одной аварии', d: n => `Соберите ${n} премии: монеты над вашими станциями`, v: S => S.ct.bub || 0, n: S => S.m > 60 ? 6 : 4, w: 1.3, rw: .8, when: S => S.m > 10 },
+  bubs: { who: 'palych', t: 'Ни одной аварии', d: n => `Соберите ${n} ${n < 5 ? 'премии' : 'премий'}: монеты над вашими станциями`, v: S => S.ct.bub || 0, n: S => S.m > 60 ? 6 : 4, w: 1.3, rw: .8, when: S => S.m > 10 },
   hot: { who: 'tomiris', t: 'Горячий вечер', d: () => 'Продайте на вечернем пике втрое дороже обычного', v: S => S.ct.hot3 || 0, n: () => 1, w: 1, rw: 1.2, when: S => S.m > 16 },
   finds: { who: 'arsen', t: 'Любопытство', d: n => `Доберитесь до ${n} находок в степи`, v: S => S.ct.find || 0, n: () => 2, w: 1.3, rw: .8 },
   top: { who: 'tleu', t: 'До конца', d: () => 'Пройдите в любом месте все три шага', v: S => Object.values(S.sp).filter(p => p.lv >= 3).length, n: () => 1, w: 1, rw: 1.3, when: S => S.m > 14 && Object.values(S.sp).some(p => p.lv === 2 || p.lv === 1) },
@@ -220,7 +220,7 @@ export const QUESTS = {
   safe: { who: 'roza', t: 'Спокойный сон', d: () => 'Держите долг ниже половины стоимости станций один год', v: S => S.ct.calm || 0, n: () => 12, w: .8, rw: 1, when: (S, G) => S.m > 20 && G.gross() > 3000 },
   good: { who: 'akim', t: 'Доброе имя', d: () => 'Поднимите репутацию на 10', v: S => Math.round(S.rep), n: () => 10, w: .9, rw: 1, when: S => S.rep < 80 },
   pals: { who: 'musa', t: 'За одним столом', d: () => 'Добейтесь хороших отношений хотя бы с одним соперником', v: S => S.rivals.some(r => r?.alive && r.mood >= 40) ? 1 : 0, n: () => 1, abs: 1, w: .7, rw: 1, max: 1, when: S => S.m > 10 && !S.rivals.some(r => r?.alive && r.mood >= 40) },
-  storm: { who: 'ainur', t: 'Встретить бурю', d: () => 'Подготовьте станции к ближайшей буре', v: S => S.ct.prep || 0, n: () => 1, w: 1.4, rw: .8, when: S => S.wx && !S.wx.prep },
+  storm: { who: 'ainur', t: 'Встретить бурю', d: () => 'Подготовьте станции к ближайшей буре', v: S => S.ct.prep || 0, n: () => 1, w: 1.4, rw: .8, when: (S, G) => S.wx && !S.wx.prep && S.m <= S.wx.m1 && G.wxList().length > 0 },
   bigq: { who: 'arman', t: 'Мыслить крупно', d: () => 'Запустите станцию мощностью от 80 МВт', v: S => S.ct.big || 0, n: () => 1, w: .9, rw: 1.6, when: S => S.m > 24 },
 };
 
@@ -244,7 +244,7 @@ export const ALBUM = {
   half: { n: 'Полтриллиона', d: 'Капитал 500 млрд ₸', t: (S, G) => G.score() >= 500000 },
   storm: { n: 'Буря в стакане', d: 'Пережить бурю без единой поломки', t: S => S.ct.calmwx > 0 },
   spot5: { n: 'Друг долины', d: 'Пройти все шаги в пяти местах', t: S => Object.values(S.sp).filter(p => p.lv >= 3).length >= 5 },
-  spotall: { n: 'Хозяин дорог', d: 'Пройти все шаги во всех местах', t: S => Object.values(S.sp).every(p => p.lv >= 3) },
+  spotall: { n: 'Хозяин дорог', d: 'Пройти все шаги во всех местах', t: (S, G) => G.spotsLeft() === 0 },
   eat: { n: 'Слияние', d: 'Купить компанию соперника', t: S => S.fl.took > 0 },
   pals: { n: 'Общий стол', d: 'Хорошие отношения со всеми соперниками сразу', t: S => S.rivals.filter(r => r?.alive).length > 1 && S.rivals.every(r => !r || !r.alive || r.mood >= 40) },
   trust: { n: 'Как за каменной стеной', d: 'Доверие всех вкладчиков выше 90', t: S => Object.values(S.tr).every(v => v >= 90) },
