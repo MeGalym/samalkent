@@ -26,6 +26,21 @@ const F = {
   sanzhar:{ skin: '#D8A47C', bg: '#8E9BE0', hair: '#1A1718', style: 'crop', glasses: 'round', cloth: '#26283A', turtle: 1, brow: '#1A1718', lips: '#A25B4C', headset: 1 },
   baurzhan:{ skin: '#BF8259', bg: '#D9A06A', hair: '#8A8580', style: 'short', hat: '#E8812F', lamp: 1, cloth: '#54483E', brow: '#6B6661', beard: '#8A8580', age: 1, wide: 1.06, lips: '#8F4F42' },
   helga:  { skin: '#F0CDB2', bg: '#5FB0A8', hair: '#DDBE78', style: 'braid', cloth: '#1F6F78', shirt: '#F3EFE2', brow: '#A98A4B', lips: '#B9685B' },
+  kulash: { skin: '#D9A27A', bg: '#F2C38B', hair: '#8F8A84', style: 'kerchief', ker: '#F4F0E6', cloth: '#8E2F3C', fur: '#6B4A36', brow: '#77726C', age: 1, wide: 1.05, lips: '#A8463C', ear: '#1BA7A6' },
+  tleu:   { skin: '#D2A07A', bg: '#A9C7B4', hair: '#D8D6CE', style: 'bald', glasses: 'round', cloth: '#5C4A36', turtle: 1, brow: '#B7B4AB', mous: '#D8D6CE', beard: '#D8D6CE', age: 1, lips: '#96584A' },
+  palych: { skin: '#E0AC88', bg: '#B8C4CE', hair: '#8C8780', style: 'short', hat: '#F2B632', cloth: '#2F4A66', vest: '#F0803C', brow: '#6F6A64', mous: '#A6A199', age: 1, wide: 1.09, heavy: 1, lips: '#9A5B4C' },
+  daulet: { skin: '#BF8259', bg: '#BFD59A', hair: '#EDEBE3', style: 'short', kalpak: 1, cloth: '#1F5E63', shirt: '#F4EFE0', brow: '#EDEBE3', beard: '#F0EEE6', mous: '#F0EEE6', age: 1, lips: '#8F4F42' },
+  ainur:  { skin: '#EBC3A0', bg: '#9DB8E6', hair: '#17181C', style: 'braid', cloth: '#E4EEF7', fur: '#FFFFFF', brow: '#17181C', lips: '#B9564E', freck: 1 },
+  kamila: { skin: '#E8BB96', bg: '#CFE6F5', hair: '#5A2F1E', style: 'messy', cloth: '#C8372D', turtle: 1, brow: '#3A2218', lips: '#C0283A', ear: '#FFFFFF' },
+  ilyas:  { skin: '#C48A62', bg: '#D6A77C', hair: '#3A2E28', style: 'messy', cloth: '#6E7B4A', shirt: '#E9E0C6', brow: '#2A211D', beard: '#3A2E28', lips: '#96584A' },
+  zere:   { skin: '#DDAA80', bg: '#E3B27A', hair: '#241712', style: 'crop', streak: '#8C5A34', glasses: 'round', cloth: '#A06A3C', shirt: '#F7EFDC', brow: '#241712', lips: '#B5564C' },
+  dinara: { skin: '#E1AE88', bg: '#7CC4E4', hair: '#1B1718', style: 'crop', streak: '#1B1718', cloth: '#7A4B2A', fur: '#E9D9BE', brow: '#1B1718', lips: '#B23A3A', headset: 1 },
+  musa:   { skin: '#C58C64', bg: '#E0C27E', hair: '#5E5852', style: 'short', kalpak: 1, cloth: '#7A3140', shirt: '#EFE3C4', brow: '#4A4540', mous: '#5E5852', beard: '#5E5852', age: 1, wide: 1.05, lips: '#8F4F42' },
+  yakov:  { skin: '#E9BC9C', bg: '#8FB3C4', hair: '#E6E4DC', style: 'short', cap: '#1E2F45', cloth: '#2A3F57', turtle: 1, brow: '#D8D6CE', beard: '#F0EEE6', mous: '#F0EEE6', age: 1, heavy: 1, wide: 1.04, lips: '#A8604F' },
+  beibit: { skin: '#B97B52', bg: '#C9DB8C', hair: '#1E1A18', style: 'side', cloth: '#1F6B4F', shirt: '#F7F3E3', vest: '#154D39', brow: '#1E1A18', mous: '#1E1A18', lips: '#8F4F42' },
+  arsen:  { skin: '#C98F68', bg: '#E88F63', hair: '#2A211D', style: 'messy', glasses: 'shades', cloth: '#3F6A74', shirt: '#F3E9D2', brow: '#2A211D', beard: '#33271F', lips: '#96584A' },
+  nazar:  { skin: '#C08058', bg: '#8CCBD0', hair: '#7E7770', style: 'short', hat: '#3F7F5F', cloth: '#E0B23C', turtle: 1, brow: '#5F5953', mous: '#7E7770', age: 1, wide: 1.06, lips: '#8F4F42' },
+  tomiris:{ skin: '#E6B48B', bg: '#B8E0C8', hair: '#101114', style: 'bob', glasses: 'rect', cloth: '#0F3D3A', col: '#FFC93C', scarf: '#17825A', brow: '#101114', lips: '#B23A3A', ear: '#FFC93C' },
 };
 const dark = (h, k) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
 let uid = 0;
@@ -63,6 +78,7 @@ export function portrait(id, mood = 0, cls = '') { const f = F[id] || F.aiya, u 
   if (f.style === 'short' && !f.hat && !f.cap) o.push(`<path d="M60 74C58 40 78 26 100 26s42 14 40 48c-8-10-8-18-14-22-16 4-38 4-52 0-6 4-6 12-14 22z" fill="${f.hair}"/>`);
   if (f.style === 'kerchief') o.push(`<path d="M52 92C44 40 74 18 100 18s58 24 48 76c-6-18-12-34-22-40-16-6-38-6-52 0-10 8-16 20-22 38z" fill="${f.ker}"/><path d="M62 62q38-26 76 0M58 50q42-28 84 0" stroke="#F3E7B8" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/><path d="M74 54c14-6 38-6 52 0-14 2-38 4-52 14z" fill="${f.hair}"/>`);
   if (f.hat) o.push(`<path d="M58 62C56 28 78 12 100 12s46 16 42 50z" fill="${f.hat}"/><path d="M116 14c18 8 28 24 26 48h-20c4-18 2-34-6-48z" fill="#000" opacity=".14"/><path d="M50 60q50-14 100 0v8q-50-12-100 0z" fill="${dark(f.hat, .86)}"/><path d="M96 12h8v42h-8z" fill="#fff" opacity=".25"/>`); if (f.lamp) o.push('<rect x="88" y="38" width="24" height="18" rx="4" fill="#46524F"/><circle cx="100" cy="47" r="6" fill="#FFE9A8"/>');
+  if (f.kalpak) o.push('<path d="M54 62C58 44 78 -6 100 -10c22 4 42 54 46 72z" fill="#F6F2E6"/><path d="M100-10c10 20 14 48 12 72h34C142 44 122-6 100-10z" fill="#000" opacity=".09"/><path d="M100-10v70M76 24c8 8 8 18 2 28M124 24c-8 8-8 18-2 28" stroke="#2B4C7E" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M46 64q10-12 24-6 30-10 60 0 14-6 24 6-6 10-20 6-34-10-68 0-14 4-20-6z" fill="#2B4C7E"/>');
   if (f.cap) o.push(`<path d="M54 52C50 28 74 16 100 16s52 12 46 36c-20-8-72-8-92 0z" fill="#F1EEE2"/><path d="M58 50h84v14H58z" fill="${f.cap}"/><path d="M62 64q38 14 76 0l-4 9q-34 9-68 0z" fill="#101A26"/><circle cx="100" cy="54" r="7" fill="#D9A441"/>`);
   if (f.glasses === 'round') o.push('<g fill="#DDEBEA" fill-opacity=".22" stroke="#3A3A38" stroke-width="2.600"><circle cx="83" cy="88" r="13"/><circle cx="117" cy="88" r="13"/></g><path d="M96 87q4-3 8 0" stroke="#3A3A38" stroke-width="2.600" fill="none"/>');
   if (f.glasses === 'rect') o.push('<g fill="#DDEBEA" fill-opacity=".20" stroke="#26282B" stroke-width="2.600"><rect x="71" y="79" width="25" height="17" rx="4"/><rect x="104" y="79" width="25" height="17" rx="4"/></g><path d="M96 86h8" stroke="#26282B" stroke-width="2.600"/>');
