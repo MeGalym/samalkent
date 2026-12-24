@@ -32,6 +32,27 @@ export const PLACES = {
   alem:  { x: 82,  z: 26,  r: 6,   name: 'Дата-центр «Әлем ИИ»' },
   copper:{ x: 93,  z: -6,  r: 5.2, name: 'Рудник «Ақбастау»' },
 };
+/** Живые места долины: сюда ездит джип. city: стоит внутри города; hid: пока не съездили, на карте вопрос */
+export const SPOTS = {
+  exch:    { x: -1.5,  z: 6.5,  r: 0,   name: 'Биржа', city: 1 },
+  hall:    { x: -8.5,  z: 3,    r: 0,   name: 'Акимат', city: 1 },
+  bazaar:  { x: -21.5, z: 29,   r: 2.6, name: 'Көк базар' },
+  uni:     { x: -26,   z: -.5,  r: 2.8, name: 'Энергоинститут' },
+  yard:    { x: 7,     z: 17.5, r: 2.4, name: 'Ремонтная база' },
+  aul:     { x: -29,   z: 47.5, r: 3.4, name: 'Аул Ақбұлақ' },
+  meteo:   { x: 8.5,   z: -34,  r: 2.2, name: 'Метеостанция' },
+  resort:  { x: 47.5,  z: -39.5, r: 3,  name: 'Курорт «Аққар»' },
+  springs: { x: 9,     z: -21,  r: 2.6, name: 'Горячие источники', hid: 1 },
+  salt:    { x: 69,    z: 58,   r: 3.6, name: 'Солёное озеро', hid: 1 },
+  geo:     { x: 92,    z: -24.5, r: 2.8, name: 'База геологов', hid: 1 },
+  petro:   { x: 69.5,  z: -37,  r: 2.4, name: 'Петроглифы', hid: 1 },
+  aero:    { x: 36,    z: 52,   r: 4,   name: 'Аэродром «Дала»' },
+  caravan: { x: 62.5,  z: 10.5, r: 2.8, name: 'Караван-сарай' },
+  light:   { x: -48,   z: 24.5, r: 2,   name: 'Маяк' },
+  hippo:   { x: -12.5, z: 42,   r: 3.4, name: 'Ипподром' },
+  canyon:  { x: 86,    z: 44,   r: 3,   name: 'Красный каньон', hid: 1 },
+  fish:    { x: -46,   z: -24,  r: 2.4, name: 'Рыбацкий посёлок' },
+};
 /** Площадки под проекты. cf: какую долю года станция в среднем работает на полную мощность. */
 export const SITES = {
   w1: { x: -27, z: -26, t: 'wind', cf: .43, name: 'Ворота ветров' }, w2: { x: -13, z: -29, t: 'wind', cf: .40, name: 'Северный гребень' }, w3: { x: -40, z: -14, t: 'wind', cf: .38, name: 'Мыс Аққу' }, w4: { x: 54, z: -13, t: 'wind', cf: .39, name: 'Восточный перевал' }, w5: { x: 34, z: 39, t: 'wind', cf: .34, name: 'Жёлтые сопки' }, w6: { x: -39, z: -33, t: 'wind', cf: .42, name: 'Каменный лог' }, w7: { x: 55, z: 39, t: 'wind', cf: .34, name: 'Ковыльная' }, w8: { x: 40, z: -8, t: 'wind', cf: .37, name: 'Сокол-тау' },
@@ -63,7 +84,7 @@ export function mountainMask(x, z) { const d = -z + (x > 60 ? 13.2 + (x - 60) * 
 function rawHeight(x0, z) { const x = x0; let h = 1.25 + fbm(x * .026 + 3, z * .026) * 1.7 + fbm(x * .1, z * .1, 3) * .3; h = Math.max(h, .75 + fbm(x * .05, z * .05, 2) * .2);
   h += smooth(26, 44, z) * smooth(20, 40, x) * (.9 + 1.5 * Math.abs(noise(x * .1, z * .1)));
   const m = mountainMask(x, z); h += Math.pow(m, 1.3) * (2.4 + 19 * ridged(x * .034 + 9, z * .034 + 2)); const e = smooth(44, 60, x + noise(z * .08, 3) * 5) * (1 - smooth(-6, 22, z)) * (1 - .86 * smooth(63, 74, x + noise(z * .1, 8) * 4) * smooth(-20, -8, z)); if (x > 62) h += smooth(38, 58, z) * smooth(62, 76, x) * (.5 + 1.9 * Math.abs(noise(x * .07, z * .07))); h += e * (1 + 4.4 * ridged(x * .06, z * .06 + 30, 4)); return h; }
-const flats = [...Object.values(PLACES).map(s => ({ ...s })), ...Object.values(SITES).map(s => ({ ...s, r: s.t === 'solar' ? 4.4 : s.t === 'wind' ? 2 : s.t === 'hydro' ? 0 : 3.2 }))].filter(s => s.r); for (const s of flats) s.h = Math.min(rawHeight(s.x, s.z), s.t === 'wind' ? 6 : 3.2); for (const s of flats) if (s.name.includes('Айдын')) s.h = .55;
+const flats = [...Object.values(PLACES).map(s => ({ ...s })), ...Object.values(SPOTS).map(s => ({ ...s, t: 'spot' })), ...Object.values(SITES).map(s => ({ ...s, r: s.t === 'solar' ? 4.4 : s.t === 'wind' ? 2 : s.t === 'hydro' ? 0 : 3.2 }))].filter(s => s.r); for (const s of flats) s.h = Math.min(rawHeight(s.x, s.z), s.t === 'wind' ? 6 : s.t === 'spot' ? 14 : 3.2); for (const s of flats) if (s.name.includes('Айдын')) s.h = .55;
 export function heightAt(x, z) { let h = rawHeight(x, z); for (const s of flats) { const d = Math.hypot(x - s.x, z - s.z); if (d < s.r * 2) h = mix(s.h, h, smooth(s.r * .95, s.r * 2, d)); }
   const c = cityDist(x, z); if (c < 23) h = mix(1.05, h, smooth(15.5, 23, c));
   for (const L of [LAKE, LAKE2]) { const e = inOval(L, x, z); if (e < 1.9) { const rim = L.y + (L === LAKE ? .8 : .25); if (e > .95) h = mix(Math.max(h, rim), h, smooth(1.2, 1.9, e)); h = mix(L.y - 1.8, h, smooth(.72, 1.02, e)); } }
@@ -92,7 +113,7 @@ export const pipeDist = (x, z) => Math.min(polyDist(PIPE, x, z)[0], polyDist(PIP
 /** Можно ли строить в точке и во что обойдётся рельеф. taken: занятые площадки [{x,z,r}] */
 export function fit(t, x, z, mw, taken = []) { const R = siteR(t, mw); const no = why => ({ ok: 0, why, R }); if (!inMap(x, z, 3)) return no('Край карты');
   for (let i = 0; i < 9; i++) { const a = i * .785, k = i ? R * .75 : 0; if (inLake(x + Math.cos(a) * k, z + Math.sin(a) * k)) return no('Вода'); } if (riverDist(x, z) < R * .6 + 1) return no('Слишком близко к реке'); if (cityDist(x, z) < 14.5 + R * .8) return no('Здесь город'); if (polyDist(RAIL, x, z)[0] < R * .78 + .5) return no('Здесь железная дорога'); if (pipeDist(x, z) < R * .7) return no('Здесь проходит газовая труба');
-  for (const k in PLACES) { const p = PLACES[k]; if (Math.hypot(p.x - x, p.z - z) < p.r + R * .8) return no(`Рядом ${p.name}`); } for (const p of taken) if (Math.hypot(p.x - x, p.z - z) < (p.r + R) * .82) return no('Место занято');
+  for (const k in PLACES) { const p = PLACES[k]; if (Math.hypot(p.x - x, p.z - z) < p.r + R * .8) return no(`Рядом ${p.name}`); } for (const k in SPOTS) { const p = SPOTS[k]; if (p.r && Math.hypot(p.x - x, p.z - z) < p.r + R * .8) return no(`Рядом ${p.name}`); } for (const p of taken) if (Math.hypot(p.x - x, p.z - z) < (p.r + R) * .82) return no('Место занято');
   let lo = 1e9, hi = -1e9, sl = 0; for (let i = 0; i < 8; i++) { const q = i * .785, h = H(x + Math.cos(q) * R * .8, z + Math.sin(q) * R * .8); lo = Math.min(lo, h); hi = Math.max(hi, h); sl += slope(x + Math.cos(q) * R * .5, z + Math.sin(q) * R * .5) / 8; } const rel = (hi - lo) / R;
   if (t === 'solar') { if (rel > .55) return no('Слишком крутой склон для панелей'); return { ok: 1, R, slope: rel, cost: 1 + .32 * Math.max(0, rel - .12) }; } if (t === 'wind') { if (sl > 1.5) return no('Кран сюда не поднимется'); return { ok: 1, R, slope: sl, cost: 1 + .13 * clamp(sl, 0, 1.4) }; }
   if (hi - lo > .85) return no('Нужна ровная площадка'); if (t === 'ccgt') { const p = pipeDist(x, z); if (p > 9) return no('До газовой трубы слишком далеко'); return { ok: 1, R, slope: rel, pipe: p, cost: 1 + .012 * p }; } return { ok: 1, R, slope: rel, cost: 1 }; }
