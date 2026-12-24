@@ -1,0 +1,6 @@
+// Сколько раз игра останавливает игрока и что происходит в первый год: node tools/pace2.mjs [партий]
+import { play } from './bot.mjs'; import { Game } from '../src/core/game.js';
+const n = +(process.argv[2] || 4), st = { own: 1, chk: 1, lev: .5, hurdle: 3.0, res: .06, line: 1, ppa: 1 }, C = {}, first = [], tb = [], push = Game.prototype.push, tr = Game.prototype.trouble; let cur;
+Game.prototype.push = function (x) { const k = x.kind; C[k] = (C[k] || 0) + 1; if (this.S.m < 27 && cur === 0) first.push(`${this.S.m}:${k}${x.id ? '-' + x.id : x.k ? '-' + x.k : ''}`); push.call(this, x); };
+Game.prototype.trouble = function (a, k) { const t = tr.call(this, a, k); if (t) { tb.push(t.k); if (this.S.m < 27 && cur === 0) first.push(`${this.S.m}:!${t.k}`); } return t; };
+for (cur = 0; cur < n; cur++) play(cur * 11 + 3, st); const tot = Object.values(C).reduce((a, b) => a + b) / n; console.log('остановок за партию', tot.toFixed(0), 'в месяц', (tot / 177).toFixed(2)); console.log(Object.entries(C).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(v / n).toFixed(1)}`).join(', ')); const T = {}; for (const k of tb) T[k] = (T[k] || 0) + 1; console.log('поломок', (tb.length / n).toFixed(1), JSON.stringify(T)); console.log(first.join(' '));
