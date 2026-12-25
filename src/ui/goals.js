@@ -5,7 +5,7 @@ import { money, num, months, NB, plural, date } from './fmt.js';
 import { icon } from './icons.js'; import { portrait } from './portraits.js';
 import { CITY } from '../core/land.js';
 const pc = v => `${num(v * 100, v < .1 ? 1 : 0)}${NB}%`;
-const ring = (p, c, ic, s = 34) => { const r = s / 2 - 2.5, L = 2 * Math.PI * r; return `<i class="rg ${p >= 1 ? 'full' : ''}" style="--c:${c};width:${s}px;height:${s}px"><svg viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" stroke-dasharray="${(L * p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${s / 2} ${s / 2})"/></svg>${icon(p >= 1 ? 'check' : ic, s * .5)}</i>`; };
+export const ring = (p, c, ic, s = 34) => { const r = s / 2 - 2.5, L = 2 * Math.PI * r; return `<i class="rg ${p >= 1 ? 'full' : ''}" style="--c:${c};width:${s}px;height:${s}px"><svg viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" stroke-dasharray="${(L * p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${s / 2} ${s / 2})"/></svg>${icon(p >= 1 ? 'check' : ic, s * .5)}</i>`; };
 export class GoalsUI {
   constructor(ui) { this.ui = ui; Object.assign(ui.h, { winend: () => { const G = this.G; G.S.q = []; G.end(G.outcome()); ui.snd.play('done'); ui.modal.after(); }, wingo: () => ui.modal.done() }); }
   get G() { return this.ui.G; }
