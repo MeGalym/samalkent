@@ -1,7 +1,7 @@
 // Ядро: месяц за месяцем. Состояние S — простой JSON, вся случайность из зерна.
 import { TECH, FLAWS, SELLERS, BANKS, RIVALS, CLIENTS, DIFF, GOAL, MONTHS, NODE_CAP, MAXMW, MINMW, NAMES, COMING, SOL } from '../data/tables.js';
 import { unit, scale, build, plain, PLAIN, traits, market, capPrice, capk } from '../data/design.js'; import { Life } from './life.js';
-import { Estate } from './estate.js';
+import { Estate } from './estate.js'; import { Audit } from './audit.js';
 import { roadLine, SITES, PLACES, NODES, LOTS, clamp, mix, siteR, fit, hints, windCf, sunCf } from './land.js';
 import { outlook, worth, yearProfit, parts, boost, annuity, deposit, irr, TERM } from './econ.js';
 import { baseRoutes, flows, lid, KVMW, wireDist } from './grid.js'; import { SCENES, EVENTS, CHAPTERS, ENDINGS } from '../data/story.js'; import { FINDS } from '../data/life.js';
@@ -243,4 +243,4 @@ export class Game {
   end(k) { this.S.over = k; this.S.q = []; this.record(); this.album(); }
   finish() { const S = this.S, V = this.score(), r = this.rank(); this.end(V >= this.D.goal && r === 1 ? (S.gres !== 'on' ? 'legend' : 'shark') : V >= this.D.goal * .4 ? 'solid' : V >= S.put * 2 ? 'modest' : 'small'); }
 }
-Object.assign(Game.prototype, Life, Estate);
+Object.assign(Game.prototype, Life, Estate, Audit);
