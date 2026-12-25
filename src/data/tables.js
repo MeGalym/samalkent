@@ -5,8 +5,8 @@ export const TECH = {
   solar: { name: 'Солнечная станция', gen: 'солнечной станции', short: 'Солнце', opex: 3.6, build: 8, season: sun, vol: .04, life: 25, dec: .005, risk: .2, clean: 1, color: '#F2B632' },
   wind: { name: 'Ветропарк', gen: 'ветропарка', short: 'Ветер', opex: 9, build: 13, season: air, vol: .09, life: 25, dec: .004, risk: .5, clean: 1, color: '#1BA7A6' },
   ccgt: { name: 'Газовая станция', gen: 'газовой станции', short: 'Газ', opex: 16, build: 18, season: one, vol: .02, life: 28, dec: .003, risk: 1.4, gas: .2, color: '#F0803C' },
-  coal: { name: 'Угольная станция', gen: 'угольной станции', short: 'Уголь', opex: 20, build: 26, season: one, vol: .02, life: 35, dec: .004, risk: 1.9, coal: 4.4, co2: .35, color: '#5B5148' },
-  nuc: { name: 'Атомная станция', gen: 'атомной станции', short: 'Атом', opex: 45, build: 48, season: one, vol: .01, life: 60, dec: .001, risk: 1, uran: 3, clean: 1, color: '#7CB518' },
+  coal: { name: 'Угольная станция', gen: 'угольной станции', short: 'Уголь', opex: 18, build: 26, season: one, vol: .02, life: 35, dec: .004, risk: 1.9, coal: 4.4, co2: .35, color: '#5B5148' },
+  nuc: { name: 'Атомная станция', gen: 'атомной станции', short: 'Атом', opex: 45, build: 40, season: one, vol: .01, life: 60, dec: .001, risk: 1, uran: 3, clean: 1, color: '#7CB518' },
   hydro: { name: 'ГЭС', gen: 'ГЭС', short: 'Вода', opex: 8, build: 20, season: wat, vol: .12, life: 40, dec: .001, risk: 0, clean: 1, color: '#2C7FC4' },
   bess: { name: 'Накопитель', gen: 'накопителя', short: 'Батареи', opex: 5, build: 6, season: one, vol: .03, life: 15, dec: .025, risk: 1.2, clean: 1, color: '#7D6BD0' },
   chp: { name: 'Угольная ТЭЦ', gen: 'ТЭЦ', short: 'ТЭЦ', opex: 24, build: 0, season: heat, vol: .04, life: 22, dec: .022, risk: .6, coal: 7.6, color: '#8A6A5C' },
@@ -82,7 +82,7 @@ export const DIFF = { easy: { n: 'Спокойная', d: 'Больше дене
 /** Сколько мегаватт примет узел сети без новой линии */
 export const NODE_CAP = { cityE: 170, cityS: 130, cityW: 130, cityN: 110, n1: 95, gate: 60, n2: 170, n3: 150, n4: 120, n5: 320, n6: 260, n7: 420, mine: 90 };
 /** Наибольший размер своей станции, МВт */
-export const MAXMW = { solar: 200, wind: 240, ccgt: 300, coal: 400, nuc: 330, bess: 150, hydro: 60 }, MINMW = { solar: 10, wind: 10, ccgt: 30, coal: 50, nuc: 55, bess: 10, hydro: 10 };
+export const MAXMW = { solar: 200, wind: 240, ccgt: 300, coal: 400, nuc: 330, bess: 150, hydro: 60 }, MINMW = { solar: 10, wind: 10, ccgt: 30, coal: 30, nuc: 55, bess: 10, hydro: 10 };
 /** Имена для своих площадок */
 export const NAMES = ['Ақжар', 'Жусан', 'Тасбұлақ', 'Қарлығаш', 'Сарыөзек', 'Бозторғай', 'Шағала', 'Көктөбе', 'Ақселеу', 'Жетіқұдық', 'Қызғыш', 'Алтын белдеу', 'Дала', 'Самал-2', 'Боталы', 'Құландала', 'Үшқоңыр', 'Арқарлы', 'Маржан', 'Бесқарағай', 'Текеқия', 'Наурыз', 'Ұлар', 'Ақбөкен'];
 /** Кто и когда приходит в долину, месяц объявления конкурса */

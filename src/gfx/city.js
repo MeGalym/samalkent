@@ -1,14 +1,14 @@
 // Самалкент. Город растёт очередями: у каждого квартала есть район (0..3) и очередь (0..3).
 import * as THREE from 'three';
 import { Kit } from './kit.js';
-import { CITY, H, mulberry, riverDist, clamp, noise, SITES, PLACES, SPOTS } from '../core/land.js';
-import { facadeMat, glowMat, shared } from './models.js';
+import { CITY, H, mulberry, riverDist, clamp, noise, SITES, PLACES, SPOTS, NODES } from '../core/land.js';
+import { baseRoutes, pdist } from '../core/grid.js'; import { facadeMat, glowMat, shared } from './models.js';
 import { glassMat } from './glass.js';
 const co = Math.cos(CITY.rot), si = Math.sin(CITY.rot); export const toWorld = (x, z) => [CITY.x + x * co + z * si, CITY.z - x * si + z * co];
 const WALL = ['#FFF6E4', '#F9E3C2', '#F3C9A0', '#FBEFD9', '#DCE9EE', '#F6D7C3', '#E9F0E2', '#F2B98F'], ROOF = ['#D9583B', '#C8472F', '#E07B45', '#2F86A6', '#4C9A8A', '#8A5A4A'], GLASS = ['#2B7FB8', '#1E9BB3', '#3C66B0', '#2FA7A0', '#5A7FC0', '#D9A24A'];
 const B = 1.62, ST = .36; // шаг квартала и ширина улицы
 export function buildCity(scene, mats) { const r = mulberry(1974), root = new THREE.Group(); root.position.set(CITY.x, 1.05, CITY.z); root.rotation.y = CITY.rot; scene.add(root); const D = [...Array(4)].map(() => ({ facade: facadeMat([.15, .19]), glow: glowMat(), glass: glassMat(), solid: mats.solid })), K = [...Array(16)].map(() => { const k = new Kit(); k.l.glass = []; return k; }), trees = [], streets = [], ground = new Kit();
-  const hs = [...Object.values(SITES), ...Object.values(PLACES), ...Object.values(SPOTS).filter(s => s.r)], lm = Object.values(SPOTS).filter(s => s.city).map(s => { const x = s.x - CITY.x, z = s.z - CITY.z; return [x * co - z * si, x * si + z * co, 1.95]; }); const free = (x, z, m = 1.55) => { const [X, Z] = toWorld(x, z); return riverDist(X, Z) > m && hs.every(s => Math.hypot(s.x - X, s.z - Z) > (s.t === 'chp' || s.t === 'bess' ? 3.7 : (s.r || 3) + .6)); };
+  const hs = [...Object.values(SITES), ...Object.values(PLACES), ...Object.values(SPOTS).filter(s => s.r)], lm = Object.values(SPOTS).filter(s => s.city).map(s => { const x = s.x - CITY.x, z = s.z - CITY.z; return [x * co - z * si, x * si + z * co, 1.95]; }); const free = (x, z, m = 1.55) => { const [X, Z] = toWorld(x, z); return riverDist(X, Z) > m && hs.every(s => Math.hypot(s.x - X, s.z - Z) > (s.t === 'chp' || s.t === 'bess' ? 3.7 : (s.r || 3) + .6)) && Object.values(NODES).every(n => Math.hypot(n.x - X, n.z - Z) > 2.7) && (Math.hypot(x, z) < 11 || baseRoutes().every(r => pdist(r.P, X, Z) > (r.kv > 110 ? 1.35 : 1.1))); };
   const spec = [[0, 3.1, 2.3], [-5.2, 5.6, 1.7], [4.9, 5.2, 1.6], ...lm]; // площадь, стадион, парк, биржа и акимат
   for (let i = -10; i <= 10; i++) for (let j = -10; j <= 10; j++) { const x = i * B, z = j * B, d = Math.hypot(x, z) / 15; if (d > .98 + noise(i * .5, j * .5) * .16) continue; const [wx, wz] = toWorld(x, z); if (!free(x, z, 1.9) || spec.some(s => Math.hypot(x - s[0], z - s[1]) < s[2])) continue;
     const q = (x > 0 ? 1 : 0) + (z > 0 ? 2 : 0), h = r(), stage = d < .22 ? (h < .45 ? 0 : h < .65 ? 1 : h < .83 ? 2 : 3) : d < .6 ? (h < .8 ? 0 : h < .92 ? 1 : 2) : h < .55 ? 0 : h < .72 ? 1 : h < .88 ? 2 : 3, k = K[q * 4 + stage], w = B - ST; ground.box(w + .06, .06, w + .06, x, 0, z, d < .6 ? '#D8D3C6' : '#A9C27A');
