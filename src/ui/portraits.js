@@ -14,6 +14,8 @@ const F = {
   timur:  { skin: '#D8A47C', bg: '#E98A76', hair: '#1A1718', style: 'side', cloth: '#A32B22', shirt: '#1C1C22', brow: '#1A1718', beard: '#2A2221', lips: '#A25B4C' },
   gulnar: { skin: '#E2B189', bg: '#F0D48A', hair: '#2B1D1A', style: 'bun', cloth: '#7A5A10', shirt: '#FBF3DC', brow: '#2B1D1A', age: 1, lips: '#A8463C', ear: '#1BA7A6' },
   robert: { skin: '#EFC9AE', bg: '#B9B0E0', hair: '#B9B7AF', style: 'bald', glasses: 'round', cloth: '#3A3566', shirt: '#F4F4FA', brow: '#9A978E', age: 1, wide: 1.06, lips: '#B06A5C' },
+  kairat: { skin: '#C98F68', bg: '#B9CC8A', hair: '#5B5752', style: 'side', cloth: '#26331C', shirt: '#F4F2E6', brow: '#3A3632', mous: '#5B5752', age: 1, wide: 1.1, heavy: 1, lips: '#8F4F42' },
+  leila:  { skin: '#D9A57C', bg: '#F3B7D2', hair: '#17131A', style: 'bun', cloth: '#6E1D4B', col: '#F2D27A', brow: '#17131A', lips: '#C2305A', ear: '#F2D27A' },
   aida:   { skin: '#E8BB96', bg: '#6FA9C0', hair: '#17181C', style: 'crop', streak: '#2FB7B0', cloth: '#20262B', turtle: 1, brow: '#17181C', lips: '#B5564C', headset: 1 },
   erzhan: { skin: '#C98F68', bg: '#C98A57', hair: '#6B6661', style: 'short', hat: '#E8812F', cloth: '#4B5A63', brow: '#4E4843', mous: '#6B6661', age: 1, wide: 1.06, lips: '#8F4F42' },
   serik:  { skin: '#C48A62', bg: '#9AA7B5', hair: '#1F1B19', style: 'short', hat: '#F1EEE2', lamp: 1, cloth: '#5B6470', vest: '#E8762F', brow: '#1F1B19', beard: '#2A2320', lips: '#8F4F42' },

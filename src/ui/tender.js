@@ -6,7 +6,7 @@ import { icon } from './icons.js'; import { portrait } from './portraits.js'; im
 const SIC = { own: 'firm', sun: 'solar', mix: 'wind', wgas: 'ccgt', gas: 'gas' };
 export const WT = { p: ['Цена', 'coins'], c: ['Чистая энергия', 'leaf'], r: ['Надёжность', 'bolt'] };
 export const weights = w => `<div class="wts">${['p', 'c', 'r'].map(k => `<div><span>${WT[k][0]}</span><div class="bar"><i style="width:${w[k] * 100}%"></i></div><b>${Math.round(w[k] * 100)}${NB}%</b></div>`).join('')}</div>`;
-const she = i => RIVALS[i].id === 'gulnar';
+const she = i => !!RIVALS[i].f;
 export class Tender {
   constructor(ui) { this.ui = ui; Object.assign(ui.h, { tsol: k => { this.o.sol = k; ui.snd.play('click'); this.body(); }, tbid: () => this.send(), tdrop: () => this.round2(), tfin: () => this.finish(), tlook: () => { this.G.next(); ui.modal.hide(); ui.changed(); ui.panel('tender'); }, tlater: () => ui.modal.done(), capb: i => { if (document.getElementById('capa')?.checked) this.G.capAuto(+i); const ok = this.G.capBid(+i); ui.snd.play(ok ? 'stamp' : 'bad'); this.capDone(ok); } }); }
   get G() { return this.ui.G; } get T() { return this.G.S.tn; }
