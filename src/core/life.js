@@ -10,7 +10,7 @@ const base = () => { const o = {}; for (const k of MUL) o[k] = 1; return o; }, a
 export const upsOf = t => [...(UPS[t] || []), ...(t === 'line' ? [] : UPS.all)];
 export const Life = {
   // ——— подготовка: работает и для старых сохранений ———
-  life0(f) { const S = this.S; this.arr0(); this.goal0(); this.est0(); this.aud0(); S.sp ??= {}; for (const k in SPOTS) S.sp[k] ??= { st: SPOTS[k].hid ? 0 : 1, lv: 0, cd: 0 }; S.cars ??= []; S.tb ??= []; S.fd ??= []; S.qs ??= []; S.pk ??= []; S.gn ??= []; S.wx ??= null; S.hg ??= null; S.bet ??= null; S.qn ??= 0; S.qd ??= {}; S.rr ??= 0; S.ach ??= []; S.ct ??= {}; S.wh ??= []; S.bb ??= []; S.hot ??= null; if (S.hot?.on) S.hot = null; S.teams0 ??= S.teams; for (const r of S.rivals) if (r) r.mood ??= 0;
+  life0(f) { const S = this.S; this.arr0(); this.goal0(); this.fin0(); this.est0(); this.aud0(); S.sp ??= {}; for (const k in SPOTS) S.sp[k] ??= { st: SPOTS[k].hid ? 0 : 1, lv: 0, cd: 0 }; S.cars ??= []; S.tb ??= []; S.fd ??= []; S.qs ??= []; S.pk ??= []; S.gn ??= []; S.wx ??= null; S.hg ??= null; S.bet ??= null; S.qn ??= 0; S.qd ??= {}; S.rr ??= 0; S.ach ??= []; S.ct ??= {}; S.wh ??= []; S.bb ??= []; S.hot ??= null; if (S.hot?.on) S.hot = null; S.teams0 ??= S.teams; for (const r of S.rivals) if (r) r.mood ??= 0;
     if (f) { const F = FOUNDERS[f] || FOUNDERS.inv; S.who = f; S.rr += F.rr || 0; if (F.cash) { S.cash *= F.cash; } if (F.tr) for (const k in S.tr) S.tr[k] += F.tr; } S.who ??= 'inv'; this.remod(); },
   /** Сложить все улучшения: основатель, места, карты, находки, масти */
   /** После раскопок курганы не держат ни купленные стройки, ни проекты на продажу */
