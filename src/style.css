@@ -187,3 +187,4 @@ svg.ic{flex:none;display:block}.face{display:block;width:100%;height:100%}.av{wi
 .mob .dro .toasts{top:12px}.mob .dro .toasts div:not(:last-child){display:none}.mob .dro .alb1{top:auto;bottom:96px}.rtl>b{font-size:21px;padding:17px 4px}
 @media (max-height:780px){.mob .cd .cp{width:74px;height:74px;margin-bottom:8px}.mob .cd h2{margin-top:0}}
 .mob .pds{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:0 10px;justify-items:center}.mob .pds .av{width:min(62px,14vw);height:min(62px,14vw)}.mob .pds .pd b{font-size:13.5px}.mob .pds .pd small{font-size:12.5px}
+.as .ups{margin:0 16px 12px}.as h3:has(+.ups){margin-left:16px;margin-right:16px}
