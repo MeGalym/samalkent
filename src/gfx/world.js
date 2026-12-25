@@ -1,5 +1,5 @@
 // Сцена: свет, время суток, сезоны, станции, выбор мышью, эффекты.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { Disaster } from './disaster.js';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -76,7 +76,7 @@ export class World {
   /** Снять со сцены и вернуть память; общие заготовки (панель, ротор, опора) не трогаем */
   free(g) { g.removeFromParent(); g.traverse(m => { if (!m.isMesh && !m.isPoints) return; if (m.isInstancedMesh) m.dispose(); if (!m.geometry.userData.keep) m.geometry.dispose(); }); }
   /** Живое на карте гаснет: заставка, новая партия, загрузка */
-  calm() { this.setTrouble([]); this.setFinds([]); this.setCars([]); this.path(null); this.weather.off(); this.est.reset(); this.fx.shot.last = -9; }
+  calm() { this.dis?.set(null); this.setTrouble([]); this.setFinds([]); this.setCars([]); this.path(null); this.weather.off(); this.est.reset(); this.fx.shot.last = -9; }
   /** Другая партия: от прежней ничего не должно остаться */
   reset() { this.calm(); this.ghost(null); for (const o of this.assets.values()) this.drop(o); this.assets.clear(); this.grid.reset(); restoreTrees(this.nat.list); }
   /** Голограмма будущей станции на площадке */
@@ -100,7 +100,7 @@ export class World {
     for (const M of [this.assets.values(), Object.values(this.places)]) for (const x of M) { const g = x.mats.glow.userData.on; g.value += ((x.on ?? 1) - g.value) * kk; x.mats.facade.userData.on.value = g.value; if (x.site && x.g.visible) stepSite(x.site, t); if (x.smoke) { const u = x.smoke.material.uniforms; u.r.value += ((x.sm ?? 1) - u.r.value) * kk * .3; u.px.value = this.pxk; } }
     if (this.gh) { const q = this.gh; q.t += dt; const e = Math.min(1, q.t / .9); q.g.scale.y = Math.max(.01, 1 - (1 - e) ** 3); this.holo.opacity = .56 + .10 * Math.sin(t * 2.4); } this.city.update(dt); this.clouds.step(dt, this.wind, 1); this.clouds.mat.uniforms.uK.value = mix(.55, 1, env.uDay.value) * smooth(26, 70, this.dist || 100); { const D = this.city.D, v = this.stU.on.value; v.set(D[0].glow.userData.on.value, D[1].glow.userData.on.value, D[2].glow.userData.on.value, D[3].glow.userData.on.value); this.str.visible = this.night > .04; } this.stepTrain(dt); this.trainG.visible = this.smog > 0;
     this.car.forEach((c, i) => { const p = this.carP[c.p], n = p.length - 1; c.u += c.v * dt * 2.1; if (c.u >= n - 1 || c.u <= 1) { c.v *= -1; c.u = clamp(c.u, 1.01, n - 1.01); } const k = c.u | 0, f = c.u - k, a = p[k], b = p[k + 1], s = Math.sign(c.v), dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1; o.position.set(mix(a.x, b.x, f) - dz / l * .085 * s, mix(a.y, b.y, f), mix(a.z, b.z, f) + dx / l * .085 * s); o.rotation.set(0, Math.atan2(dx * s, dz * s), 0); o.scale.setScalar(1); o.updateMatrix(); this.carM.setMatrixAt(i, o.matrix); if (this.night > .25) { this.carL.setMatrixAt(i, o.matrix); this.carT.setMatrixAt(i, o.matrix); } }); this.carM.instanceMatrix.needsUpdate = true; this.carL.visible = this.carT.visible = this.night > .25; this.carL.instanceMatrix.needsUpdate = this.carT.instanceMatrix.needsUpdate = true;
-    this.act.begin(); this.act.step(dt, t, this.night, this.dawn || 0); this.fx.step(dt, t, this.pxk); this.trips?.step(dt, t, this.dist || 100, this.night); this.est.step(dt, t, this.dist || 100, this.night); this.act.end(); this.spots.step(dt, t, this.night); this.weather.step(dt, t, this.dist || 100); this.air.u.uD0.value = (this.dist || 100) * .98; this.skyU.D.value = this.dist || 100;
+    this.act.begin(); this.act.step(dt, t, this.night, this.dawn || 0); this.fx.step(dt, t, this.pxk); this.trips?.step(dt, t, this.dist || 100, this.night); this.est.step(dt, t, this.dist || 100, this.night); this.act.end(); this.spots.step(dt, t, this.night); this.weather.step(dt, t, this.dist || 100); this.dis?.step(dt); this.air.u.uD0.value = (this.dist || 100) * .98; this.skyU.D.value = this.dist || 100;
     this.boat.forEach((b, i) => { const a = t * (i ? .05 : .025) * (i % 2 ? 1 : -1) + i * 1.9, rx = i ? 1.6 + i * .3 : 2.5, rz = i ? 3 + i : 14, cx = i ? -56 + (i % 2) * 2.5 : -57, cz = i ? -20 + i * 9 : 10; const lk = i > 5, x = lk ? LAKE3.x + (i - 6.5) * 9 : cx, z = lk ? LAKE3.z + (i - 6) * 2 : cz; b.position.set(x + Math.cos(a) * rx, (lk ? LAKE3.y : 0) + Math.sin(t + i) * .02, z + Math.sin(a) * (lk ? 3.2 : rz)); b.rotation.set(Math.sin(t * .9 + i) * .02, Math.atan2(-Math.sin(a) * rx * (i % 2 ? 1 : -1), Math.cos(a) * rz * (i % 2 ? 1 : -1)), Math.sin(t * .7 + i) * .05); });
     this.plT += dt; { const T = this.plT % 42, k = T / 20; this.pl.visible = k < 1; this.pl.position.set(mix(X0 - 30, X1 + 30, k), 25 - Math.sin(k * 3.14) * 4, mix(44, -10, k)); this.pl.rotation.y = 1.4 + .17; } this.fU.t.value += dt; this.fw.visible = this.fU.t.value < 4.4; this.fU.px.value = this.pxk;
     { const u = this.snU; u.k.value += (this.snow - u.k.value) * Math.min(1, dt * .8); u.c.value.copy(this.ctl.target); u.z.value = clamp((this.dist || 60) * 1.15, 26, 130); u.px.value = this.pxk; this.sn.visible = u.k.value > .01; }
@@ -118,6 +118,8 @@ export class World {
   carPos(id) { return this.trips?.pos(id) || null; }
   setTrouble(list) { this.fx.setTrouble(list); }
   setFinds(list) { this.fx.setFinds(list); }
+  /** Пятно беды. Пока бед не было, ничего не создаём */
+  setDis(D, on) { if (!this.dis) { if (!D) return; this.dis = new Disaster(this.scene); } this.dis.set(D, on); }
   setWeather(w) { this.weather.set(w); }
   path(points, color) { this.fx.path(points, color); }
   bolt(x, z) { this.weather.bolt(x, z); }

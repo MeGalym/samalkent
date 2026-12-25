@@ -1,5 +1,5 @@
 // Главная кнопка: всегда знает, какое дело сейчас ближе всего. Когда дел нет, предлагает пустить время.
-import { TECH, CLIENTS, CHECKS } from '../data/tables.js'; import { SITES } from '../core/land.js'; import { TROUBLE, QUESTS } from '../data/life.js';
+import { TECH, CLIENTS, CHECKS } from '../data/tables.js'; import { DIS } from '../data/care.js'; import { SITES } from '../core/land.js'; import { TROUBLE, QUESTS } from '../data/life.js';
 import { money, months, num, plural, NB } from './fmt.js'; import { icon } from './icons.js'; import { who } from './deal.js';
 const CK = ['res', 'tech', 'law', 'grid'];
 export class NextUI {
@@ -8,10 +8,12 @@ export class NextUI {
     document.addEventListener('pointerdown', e => { if (this.open && !this.el.contains(e.target)) { this.open = 0; this.draw(); } }, true); }
   /** Все дела, от срочных к тем, что подождут. rest: на сколько месяцев замолчать, если дело открыли и отложили */
   list() { const ui = this.ui, h = ui.h, G = ui.G, S = G.S, o = [], left = m => Math.max(0, m - S.m), put = (k, w, ic, t, s, go, rest = 3, hot) => { if (!(this.no.get(k) > S.m)) o.push({ k, w, ic, t, s, go, rest, hot }); };
-    for (const T of S.tb) if (!T.r && !G.busyWith('fix', T.id)) { const a = S.assets.find(a => a.id === T.a); put('tb' + T.id, 100, 'wrench', `Починить «${a?.name || 'станцию'}»`, `${TROUBLE[T.k].n}, ещё ${left(T.until)}${NB}мес.`, () => h.pop('fix,' + T.id), 1, 1); }
+    for (const T of S.tb) if (!T.r && !G.busyWith('fix', T.id)) { const a = S.assets.find(a => a.id === T.a); put('tb' + T.id + (T.w ? 'w' : ''), T.w ? 71 : 100, 'wrench', `${T.w ? 'Починить заранее' : 'Починить'} «${a?.name || 'станцию'}»`, T.w ? `датчики: скоро ${TROUBLE[T.k].n.toLowerCase()}` : `${TROUBLE[T.k].n}, ещё ${left(T.until)}${NB}мес.`, () => h.pop('fix,' + T.id), 1, 1); }
     if (S.hot && !S.hot.on) put('hot' + S.hot.until, 92, 'stopw', 'Вечерний пик', `продать дорого, ещё ${left(S.hot.until)}${NB}мес.`, () => h.hot());
     if (S.cash < 0) put('cash', 90, 'coins', 'Закрыть минус на счету', 'занять денег или продать станцию', () => h.ftab('bank'), 1, 1);
     if (S.wx && !S.wx.prep && S.m < S.wx.m1) { const n = G.wxList().length; if (n) put('wx' + S.wx.m1, 85, 'cloud', 'Встретить непогоду', `на пути ${n} ${plural(n, 'станция', 'станции', 'станций')}`, () => h.wxsee()); }
+    if (S.dis && !S.dis.prep && S.m < S.dis.m1) { const n = G.disList().length; if (n) put('dis' + S.dis.id, 87, DIS[S.dis.k].ic, `Подготовиться: ${DIS[S.dis.k].n.toLowerCase()}`, `под ударом ${n} ${plural(n, 'станция', 'станции', 'станций')}`, () => h.dissee(), 1, 1); }
+    { const W = G.live().filter(a => a.tech !== 'line' && a.hp < 45 && !G.repWhy(a)).sort((a, b) => a.hp - b.hp); if (W[0]) put('hp' + W[0].id, W[0].hp < 25 ? 88 : 72, 'wrench', `Отремонтировать «${W[0].name}»`, W[0].hp < 25 ? 'может встать в любой месяц' : `износилась, состояние ${Math.round(W[0].hp)}${NB}%`, () => ui.card.open('st', W[0].id), 4); }
     if (S.aud?.st === 'on' && G.audBad()) put('aud' + S.aud.m1, 80, 'lens', 'Подготовиться к аудиту', `проверят через ${months(Math.max(1, left(S.aud.m1)))}`, () => ui.panel('audit'));
     for (const d of S.deals) { const n = CK.filter(c => d.checks[c] === 2).length, run = CK.some(c => d.checks[c] === 1), go = () => ui.deal(d.id), l = d.until - S.m; if (run) continue; if (d.first) put(`d${d.id}.${n}`, 70, d.tech, n ? `Решить: «${d.name}»` : `Открыть сделку «${d.name}»`, n ? 'ответ инженеров готов' : 'первая станция фонда', go, 0); else if (n) put(`d${d.id}.${n}`, 68, d.tech, `Решить: «${d.name}»`, `ответ инженеров готов${d.kind === 'own' ? '' : `, ещё ${l}${NB}мес.`}`, go); else if (d.kind === 'own') put('d' + d.id, 60, d.tech, `Начать стройку «${d.name}»`, 'проект ждёт решения', go); else put('d' + d.id, 30 + Math.min(9, (d.promise || 0) / 4), d.tech, `Сделка «${d.name}»`, `${TECH[d.tech].short.toLowerCase()}, ${d.promise ? `обещают ${d.promise}${NB}% в год` : 'тариф ваш'}`, go, 99); }
     const T = S.tn; if (T?.st === 'open' && !T.me) put('tn' + T.c + T.until, 55, 'hammer', 'Конкурс покупателя', `${CLIENTS[T.c].n}, ${num(T.vol)}${NB}МВт`, () => ui.panel('tender'), 2);
