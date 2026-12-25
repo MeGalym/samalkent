@@ -1,4 +1,4 @@
-const nb = '\u00A0'; export const NB = nb;
+import { MONTHS } from '../data/tables.js'; const nb = '\u00A0'; export const NB = nb;
 const f = (v, d) => { const s = Math.abs(v).toFixed(d).split('.'); s[0] = s[0].replace(/\B(?=(\d{3})+$)/g, nb); const t = s.join(','); return (v < 0 && /[1-9]/.test(t) ? '−' : '') + t; };
 export const num = f;
 /** Чем показывать деньги: тенге или доллары по сегодняшнему курсу */
@@ -16,4 +16,6 @@ export const months = n => n + nb + plural(n, 'месяц', 'месяца', 'м�
 export const MON = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'], MONS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 export const MONG = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'], dateG = m => MONG[m % 12] + nb + (2027 + (m / 12 | 0));
 export const date = m => MON[m % 12] + nb + (2027 + (m / 12 | 0)), dateS = m => MONS[m % 12] + nb + (2027 + (m / 12 | 0));
+/** Стройка кончится у самого финала: сказать об этом до сделки */
+export const tardy = (m, mon) => { const left = MONTHS - m - mon; return left >= 24 ? '' : left > 0 ? `Заработает за ${months(left)} до конца партии: окупиться не успеет` : 'До конца партии станция открыться не успеет'; };
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
