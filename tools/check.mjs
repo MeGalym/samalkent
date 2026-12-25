@@ -1,5 +1,6 @@
 // Проверка правил, которые однажды уже ломались: node tools/check.mjs
 import { Game } from '../src/core/game.js'; import * as L from '../src/data/life.js'; import * as St from '../src/data/story.js';
+import { TREE } from '../src/data/tree.js'; import { RIVALS, MONTHS } from '../src/data/tables.js';
 const adv = (G, n = 1) => { for (let i = 0; i < n; i++) { G.S.q = []; G.step(); } G.S.q = []; };
 const own = (G, o = {}) => { const S = G.S, a = { id: G.id(), site: 's2', tech: 'solar', cfg: {}, mode: 'base', mw: 50, cf: .22, claim: .22, opex: 1, curt: 0, owner: 0, name: 'Тест', age: 10, total: 10, left: 0, wait: 0, spent: 20000, eq: 20000, over: 0, delay: 0, loss: 0, seller: null, flaws: [], known: [], I0: 1, tariff: null, m0: 0, got: 0, line: null, care: 0, down: 0, plan: 10, ...o }; S.assets.push(a); return a; };
 let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log(c ? 'да ' : 'НЕТ', n, x); };
@@ -21,4 +22,20 @@ const g = (seed = 5, m = 0) => { const G = new Game({ seed }); G.S.q = []; if (m
 { let n = 0; for (let s = 1; s < 12; s++) { const G = g(s), S = G.S; for (let i = 0; i < 90; i++) { S.q = []; S.cash = 9e4; if (L.QUESTS.storm.when(S, G) && !G.wxList().length) n++; G.step(); } } ok('16 задание про бурю', n === 0, n); }
 { const G = g(5, 20), S = G.S; S.rep = 90; S.fl.h2 = 0; G.hallGo(2); ok('17 репутация +8', S.rep === 98, S.rep); }
 { const q = [L.QUESTS.bubs.d(4), L.QUESTS.bubs.d(6)]; ok('22 премии', /4 премии/.test(q[0]) && /6 премий/.test(q[1])); }
+/* проверка солнца и земли акимата */
+{ const G = g(5, 20), S = G.S, k = Object.keys(S.lots).find(k => S.lots[k].o === -1 && G.lotOk(k)); Object.assign(S.lots[k], { o: 0, m: 0, p: 1000 }); Object.assign(S.aud, { st: 'on', m1: S.m + 1, ok: {} }); const b0 = G.audLot(k).bad, k2 = Object.keys(S.lots).find(q => S.lots[q].o === -1 && G.lotOk(q)); Object.assign(S.lots[k2], { o: 0, m: 0, p: 1000 }); const long = G.audLong(k2); S.aud.m1 = S.m; S.q = []; G.audRun(); ok('23 пустую землю акимат забирает', b0 && S.lots[k].o === -1); ok('24 продлённую оставляет', long && S.lots[k2].o === 0); }
+{ const G = g(5, 20), S = G.S, a = own(G, { flaws: ['dust'] }); Object.assign(S.aud, { st: 'on', m1: S.m + 1, ok: {} }); const r0 = G.audRisk(a).r, c = S.cash; G.audFix(a.id); ok('25 подготовка снижает риск', G.audRisk(a).r <= r0 && S.cash < c && S.aud.ok['a' + a.id]); }
+/* корпорации приходят по одной */
+{ const G = g(5), S = G.S, n0 = G.met().length; let max = 0, last = n0; for (let i = 0; i < 170; i++) { S.cash = 5e4; adv(G); const n = G.met().length; max = Math.max(max, n - last); last = n; } ok('26 корпорации приходят по одной', n0 < last && max <= 1, `${n0} → ${last} из ${RIVALS.length - 1}`); }
+/* пути к победе */
+{ const G = g(5, 30), S = G.S; ok('27 путей четыре, все от 0 до 1', G.ways().length === 4 && G.ways().every(w => w.p >= 0 && w.p <= 1)); S.fl.took = 2; S.q = []; G.goalStep(); ok('28 купили двух соперников: победа', S.wins.one && S.q.some(q => q.kind === 'win')); const n = S.q.length; G.goalStep(); ok('29 победа объявляется один раз', S.q.length === n); S.gres = 'on'; S.hold.clean = 0; G.goalStep(); ok('30 чистая долина только без ГРЭС', S.hold.clean === 0); }
+/* облигации и кредит фонда */
+{ const G = g(5, 40), S = G.S; S.cash = 9e4; S.crisis = 0; const c = S.cash, b = G.borrow(3000); ok('31 кредит на фонд', b && S.cash === c + 3000 && G.corp() === 3000); const left = b.n; S.q = []; G.step(); S.q = []; G.step(); ok('32 кредит гасится', b.bal < 3000 && b.n < left, Math.round(b.bal)); G.payoff(b.id); ok('33 досрочно погашен', !S.bn.includes(b)); }
+{ const G = g(5, 40), S = G.S; S.cash = 9e4; S.crisis = 0; const r = G.issue('green', 5000, 5, G.fair('green') + 3), b = S.bn[0]; ok('34 зелёные облигации проданы', r && b?.green && b.need > 0, r && Math.round(b?.bal)); if (b) { G.greenUse({ tech: 'coal' }, 9e4); const u = b.used; G.greenUse({ tech: 'wind' }, 9e4); ok('35 уголь в зелёный отчёт не идёт', u === 0 && b.ok); } S.crisis = .8; ok('36 в кризис рынок закрыт', G.finWhy('bond') === 'shut'); }
+/* плотина только на реке */
+{ const G = g(5, 20); let on = 0, off = 0; for (let x = -60; x < 160; x += 4) for (let z = -50; z < 90; z += 4) { const P = G.spot('hydro', x, z, 20); if (P.ok) on++; else off++; if (P.ok && Math.hypot(P.x - x, P.z - z) > 12) bad++; } const P = G.spot('hydro', 20.2, -12.6, 20); ok('37 плотину ставят только на реке', off > on * 20 && P.ok, `можно ${on}, нельзя ${off}`); }
+/* развитие */
+{ const G = g(5, 20), S = G.S; ok('38 закрытая тема не берётся', !G.devPick('b3')); S.dv.bank = 0; G.devPick('a1'); S.dv.p.a1 = 1; S.dv.bank = 0; G.devPick('b1'); ok('39 смена темы не теряет накопленное', S.dv.p.a1 >= 1 || S.dv.done.a1); for (const k in TREE) S.dv.done[k] = 1; G.remod(); ok('40 всё освоено, множители живые', Object.values(S.md).every(v => typeof v !== 'number' || Number.isFinite(v)) && S.md.solar > 1); }
+/* сохранение посреди игры читается тем же */
+{ const G = g(9, 70), t = JSON.stringify(G.S), H = new Game({ S: JSON.parse(t) }); ok('41 сохранение не меняет капитал', Math.abs(H.nav() / G.nav() - 1) < 1e-9 && H.S.cash === G.S.cash && H.S.m === G.S.m); const o = JSON.parse(t); for (const k of ['aud', 'dv', 'fn', 'bn', 'wins', 'hold', 'nv']) delete o[k]; const O = new Game({ S: o }); let e = ''; try { adv(O, MONTHS - O.S.m + 1); } catch (x) { e = x.message; } ok('42 старое сохранение без новых полей доигрывается', !e && O.S.over, e || O.S.over); }
 console.log(bad ? `ОШИБОК ${bad}` : 'всё в порядке'); process.exit(bad ? 1 : 0);
