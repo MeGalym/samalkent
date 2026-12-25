@@ -1,15 +1,16 @@
 // Уход за станциями, беды долины и происшествия. Подмешивается в Game.
 import { SITES, LAKES, RIVER_PATH, waterDist, clamp, inMap } from './land.js';
 import { TECH, RIVALS } from '../data/tables.js'; import { TROUBLE, rep } from '../data/life.js'; import { EVENTS } from '../data/story.js';
-import { WEAR, PLANS, CREW, TRAIN, HEARD, DIS, INC, MORE_TROUBLE } from '../data/care.js';
+import { HURT, WEAR, PLANS, CREW, TRAIN, HEARD, DIS, INC, MORE_TROUBLE } from '../data/care.js';
 Object.assign(TROUBLE, MORE_TROUBLE); for (const k in INC) EVENTS[k] = { w: 1, max: 3, inc: 1, when: () => true, ...INC[k] };
 const low = t => t[0].toLowerCase() + t.slice(1), R5 = v => Math.max(5, Math.round(v / 5) * 5), bn1 = v => Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(1).replace('.', ',')} млрд ₸` : `${Math.round(v)} млн ₸`;
 export const Care = {
+  hurtK() { return HURT[this.S.diff] || 1; },
   care0() { const S = this.S; for (const a of S.assets) if (!a.owner && a.tech !== 'line' && a.hp == null) a.hp = a.left > 0 ? 100 : Math.round(clamp(96 - (a.age || 0) * .2, 74, 96)); S.dis ??= null; S.ins ??= 0; },
   /** Состояние купленной станции: новая как с завода, старая по возрасту и по тому, что нашли бы инженеры */
   hpEst: d => Math.round(clamp(96 - (d.age || 0) / 12 * 2, 40, 94)),
   hpBuy(a) { a.hp = a.left > 0 ? 100 : Math.round(clamp(96 - (a.age || 0) / 12 * 2 - Math.max(0, (a.opex || 1) - 1) * 24, 40, 94)); },
-  hpStep() { const S = this.S; for (const a of this.live()) { if (a.tech === 'line') continue; if (a.hp == null) this.hpBuy(a); if (a.down > 0) continue; const P = PLANS[a.care || 0] || PLANS[0], was = a.hp; a.hp = Math.max(5, a.hp - WEAR[a.tech] * P.w * (1 - .1 * (a.cr || 0)) * (1 + Math.min(1, (a.age || 0) / (TECH[a.tech].life * 12)) * .5) * (a.cfg?.gear === 'used' ? 1.3 : 1) * (a.tb ? 1.4 : 1)); if (S.fl.autofix && a.hp < 50 && !a.tb && S.cash > this.repC(a) * 3) { this.fixUp(a.id); continue; } if (was >= 45 && a.hp < 45) { this.news(`«${a.name}» пора ремонтировать`, 'bad', a.site); this.onWorn?.(a); } if (a.hp < 25 && !a.tb && !S.q.length && this.rnd() < .05 + (25 - a.hp) * .012) this.crashSt(a); } },
+  hpStep() { const S = this.S; for (const a of this.live()) { if (a.tech === 'line') continue; if (a.hp == null) this.hpBuy(a); if (a.down > 0) continue; const P = PLANS[a.care || 0] || PLANS[0], was = a.hp; a.hp = Math.max(5, a.hp - WEAR[a.tech] * (.5 + .5 * this.hurtK()) * P.w * (1 - .1 * (a.cr || 0)) * (1 + Math.min(1, (a.age || 0) / (TECH[a.tech].life * 12)) * .5) * (a.cfg?.gear === 'used' ? 1.3 : 1) * (a.tb ? 1.4 : 1)); if (S.fl.autofix && a.hp < 50 && !a.tb && S.cash > this.repC(a) * 3) { this.fixUp(a.id); continue; } if (was >= 45 && a.hp < 45) { this.news(`«${a.name}» пора ремонтировать`, 'bad', a.site); this.onWorn?.(a); } if (a.hp < 25 && !a.tb && !S.q.length && this.rnd() < .05 + (25 - a.hp) * .012) this.crashSt(a); } },
   /** Капитальный ремонт: сколько стоит вернуть станцию в строй и сколько она простоит */
   repC(a, to = 100) { return R5(a.mw * TECH[a.tech].opex * this.S.I * .018 * (a.tech === 'nuc' ? .5 : 1) * Math.max(0, to - (a.hp ?? 100)) * (a.cr >= 3 ? .67 : 1)); },
   repM(a) { return Math.max(0, (a.hp < 40 ? 2 : 1) - (a.cr >= 2 ? 1 : 0)); },
@@ -35,7 +36,7 @@ export const Care = {
   // ——— беды долины ———
   /** Насколько близко беда к станции: 0 далеко, 1 в самом пекле */
   disNear(a, D = this.S.dis) { const s = SITES[a.site]; if (!D || !s || a.tech === 'line') return 0; const d = Math.hypot(s.x - D.x, s.z - D.z); if (D.k === 'dry') return 1; if (D.k === 'flood') { const w = waterDist(s.x, s.z); return d > D.r || w > 9 ? 0 : clamp(1.25 - w / 9, .25, 1); } const k = 1 - d / D.r; return k <= 0 ? 0 : D.k === 'glaze' ? clamp(k + .35) * (a.line ? .55 : 1) : clamp(k + .2); },
-  disSev(a, D = this.S.dis) { const K = DIS[D.k]; return (K.v[a.tech] || 0) * this.disNear(a, D) * (a.up?.safe ? .3 : 1) * (D.prep && !a.owner ? .4 : 1) * (D.mag || 1); },
+  disSev(a, D = this.S.dis) { const K = DIS[D.k]; return (K.v[a.tech] || 0) * this.disNear(a, D) * (a.up?.safe ? .3 : 1) * (D.prep && !a.owner ? .4 : 1) * (D.mag || 1) * (a.owner ? 1 : .4 + .6 * this.hurtK()); },
   disList(own = 1) { const D = this.S.dis; return D ? this.S.assets.filter(a => (own ? !a.owner : a.owner) && a.left <= 0 && this.disSev(a) > .12) : []; },
   disCost() { return R5(18 * this.S.I + this.disList().reduce((s, a) => s + a.mw * TECH[a.tech].opex * .05 * this.S.I, 0)); },
   disPrep() { const S = this.S, D = S.dis, c = this.disCost(); if (!D || D.prep || S.m >= D.m1 || S.cash < c) return false; S.cash -= c; D.prep = 1; this.ct('prep'); this.news(`${DIS[D.k].n}: ${low(DIS[D.k].done)}`, 'me'); return true; },

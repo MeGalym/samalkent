@@ -497,3 +497,5 @@ html:not(.mob) .hasst:not(.dro):not(.crd) .toasts{bottom:152px}
 .land .sc1 span{min-width:0;flex:1}
 .land .hasst .table{left:172px;right:0;bottom:62px}
 #ui:has(.pop.on) .alb1{opacity:0}
+/* значок альбома не ложится на открытое окно станции: он покажется ещё раз, когда окно закроют */
+.dro .alb1,.crd .alb1{visibility:hidden}
